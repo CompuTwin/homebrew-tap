@@ -29,3 +29,36 @@ python3 "$ct/share/computwin/examples/quickstart/run.py" outage --json
 
 For Linux, follow the [source setup](https://computwin.org/computwin/learning/setup/).
 [Source](https://github.com/CompuTwin/computwin) · [Releases](https://github.com/CompuTwin/computwin/releases)
+
+## How the tap works
+
+The first install command uses Homebrew's [tap naming convention](https://docs.brew.sh/Taps).
+Homebrew maps `computwin/tap` to this GitHub repository, adds the tap if needed
+and reads [Formula/computwin.rb](Formula/computwin.rb). The formula points to
+the versioned CLI archive in [CompuTwin releases](https://github.com/CompuTwin/computwin/releases).
+Homebrew verifies the SHA-256 before installation.
+
+### Maintainers
+
+[Update CompuTwin](https://github.com/CompuTwin/homebrew-tap/actions/workflows/update.yml)
+checks for releases at 17 and 47 minutes past the hour. It includes stable
+and preview tags, compares version numbers numerically and ignores drafts.
+A stable release supersedes a preview of the same version. The job rejects
+downgrades and changed checksums for an existing version.
+
+For a new release it compares the archive and checksum file with GitHub's
+asset digests. A read-only Apple silicon job installs and tests the proposed
+formula. Only then can a separate job commit the URL, version and SHA-256.
+The workflow uses this repository's own GitHub token.
+
+To test immediately use **Run workflow** on `main`. It checks even the current
+formula. Select **Commit a newer release** to allow an update, or run
+
+```sh
+gh workflow run update.yml -R CompuTwin/homebrew-tap --ref main -f apply=true
+```
+
+GitHub can [delay scheduled jobs or disable them after 60 days of repository inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+If disabled, re-enable the workflow and run it manually. If validation fails,
+inspect the run and correct the release with a new version. For local tests run
+`python3 -B scripts/test_update.py` at the root of this tap.
