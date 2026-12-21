@@ -46,13 +46,19 @@ and preview tags, compares version numbers numerically and ignores drafts.
 A stable release supersedes a preview of the same version. The job rejects
 downgrades and changed checksums for an existing version.
 
-For a new release it compares the archive and checksum file with GitHub's
-asset digests. A read-only Apple silicon job installs and tests the proposed
-formula. Only then can a separate job commit the URL, version and SHA-256.
+For a new release the tap verifies the archive and checksum file against
+GitHub's asset digests. The [release build](https://github.com/CompuTwin/computwin/blob/main/docs/releasing.md)
+installs and tests the candidate on its Apple silicon runner. The tap reuses
+that test only if GitHub Actions published the release and the SHA-256 of
+the entire proposed formula matches the one recorded in its release notes.
+Otherwise a separate read-only Mac job must install and test the proposed
+update. Only then can a separate job commit the URL, version and SHA-256.
 The workflow uses this repository's own GitHub token.
 
 To test immediately use **Run workflow** on `main`. It checks even the current
-formula. Select **Commit a newer release** to allow an update, or run
+formula's archive and checksum. Select **Repeat the Homebrew installation**
+to repeat the test on another Mac. Select **Commit a newer release** to
+allow an update, or run
 
 ```sh
 gh workflow run update.yml -R CompuTwin/homebrew-tap --ref main -f apply=true

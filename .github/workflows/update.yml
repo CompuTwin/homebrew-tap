@@ -8,6 +8,10 @@ on:
         description: Commit a newer release after the Homebrew test passes
         type: boolean
         default: false
+      install:
+        description: Repeat the Homebrew installation on another Mac
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,6 +29,7 @@ jobs:
       version: ${{ steps.release.outputs.version }}
       digest: ${{ steps.release.outputs.digest }}
       changed: ${{ steps.release.outputs.changed }}
+      tested: ${{ steps.release.outputs.tested }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,7 +43,7 @@ jobs:
 
   install:
     needs: plan
-    if: needs.plan.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    if: inputs.install || (needs.plan.outputs.changed == 'true' && needs.plan.outputs.tested != 'true')
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -66,7 +71,11 @@ jobs:
 
   commit:
     needs: [plan, install]
-    if: needs.plan.outputs.changed == 'true' && (github.event_name == 'schedule' || inputs.apply)
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.changed == 'true' &&
+      (github.event_name == 'schedule' || inputs.apply) &&
+      (needs.install.result == 'success' ||
+       (needs.install.result == 'skipped' && needs.plan.outputs.tested == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

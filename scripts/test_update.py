@@ -60,6 +60,17 @@ class TestUpdate(unittest.TestCase):
         with self.assertRaises(ValueError):
             update.verify(item, b"example", b"")
 
+    def test_tested_formula_must_match_the_release_author_and_all_bytes(self):
+        item = release(self.current[0])
+        self.assertFalse(update.already_tested(item, self.formula))
+        digest = sha256(self.formula.encode()).hexdigest()
+        item["body"] = f"Notes\n\n<!-- homebrew-formula-sha256: {digest} -->"
+        item["author"] = {"login": "other-user"}
+        self.assertFalse(update.already_tested(item, self.formula))
+        item["author"] = {"login": "github-actions[bot]"}
+        self.assertTrue(update.already_tested(item, self.formula))
+        self.assertFalse(update.already_tested(item, self.formula + "# changed\n"))
+
     def test_only_three_lines_change_and_no_rewrite(self):
         self.assertEqual(self.before, self.formula)
         version = "99999.0.0-preview.2"

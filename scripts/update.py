@@ -84,6 +84,15 @@ def verify(item, binary, sidecar):
     return digest
 
 
+def already_tested(item, formula):
+    # The release build tests the local tarball on its Mac. Only reuse that
+    # result if the complete proposed formula matches, including its tests.
+    digest = sha256(formula.encode()).hexdigest()
+    marker = f"<!-- homebrew-formula-sha256: {digest} -->"
+    return (item.get("author", {}).get("login") == "github-actions[bot]"
+            and marker in (item.get("body") or "").splitlines())
+
+
 def fetch(url):
     return subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location",
                                     "--proto", "=https", "--retry", "3", "--max-time", "120", url])
@@ -97,11 +106,14 @@ def plan():
     version = item["tag_name"][1:]
     text = FORMULA.read_text()
     digest = asset_hash(item, archive(version))
-    changed = render(text, version, digest) != text
+    candidate = render(text, version, digest)
+    changed = candidate != text
+    tested = already_tested(item, candidate)
     if changed or os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         verify(item, fetch(url(version)), fetch(url(version) + ".sha256"))
     print(f"{parse(text)[0]} -> {version} ({'upgrade' if changed else 'already current'})")
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        print(f"tested={str(tested).lower()}", file=out)
         print(f"version={version}\ndigest={digest}\nchanged={str(changed).lower()}", file=out)
 
 
