@@ -11,8 +11,12 @@ computwin import local
 The imports are built into the CLI as of 0.2.0-preview.3. Kubernetes uses your configured kubectl context.
 You can [supply your own provider](https://github.com/CompuTwin/computwin/tree/main/examples/import-kit) with `--plugin`.
 
+Use `computwin target brief my-computer/host.graph` to inspect the saved hardware.
+Starting in 0.2.0-preview.4, the brief lists cache sizes, line sizes and sharing where known.
+[Try the coding agent prompt](https://computwin.org/computwin/learning/hardware/#ask-your-coding-agent).
+
 Run `brew test computwin/tap/computwin` to check the installation.
-If another executable comes first on PATH, [check your active version](https://computwin.org/computwin/learning/setup/#upgrade-the-preview).
+If the import command is missing, [check which CLI runs](https://computwin.org/computwin/learning/setup/#check-which-cli-runs).
 
 To upgrade the preview, run `brew update` followed by `brew upgrade computwin/tap/computwin`.
 

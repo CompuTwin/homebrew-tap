@@ -1,9 +1,9 @@
 class Computwin < Formula
   desc "Model physical hardware and query connections for coding agents"
   homepage "https://computwin.org/"
-  url "https://github.com/CompuTwin/computwin/releases/download/v0.2.0-preview.3/computwin-0.2.0-preview.3-aarch64-apple-darwin.tar.gz"
-  version "0.2.0-preview.3"
-  sha256 "ee009524d2938849a43adbb0b8f43f6dbe3dfdafc605406ad58461d4a848ccea"
+  url "https://github.com/CompuTwin/computwin/releases/download/v0.2.0-preview.4/computwin-0.2.0-preview.4-aarch64-apple-darwin.tar.gz"
+  version "0.2.0-preview.4"
+  sha256 "feaafab91e9e2be779ec75b1bb4ba3e37237de3d550edc5a72ab2a49a18eba93"
   license any_of: ["MIT", "Apache-2.0"]
 
   depends_on arch: :arm64
@@ -20,7 +20,10 @@ class Computwin < Formula
     system bin/"computwin", "import", "local"
     assert_path_exists testpath/"my-computer/design/host.json"
     assert_path_exists testpath/"my-computer/host.graph/model.sqlite"
-    assert_match "host", shell_output("#{bin}/computwin target brief my-computer/host.graph")
+    brief = shell_output("#{bin}/computwin target brief my-computer/host.graph")
+    assert_match "host", brief
+    assert_match "L1 data", brief
+    assert_match "byte lines", brief
     board = pkgshare/"examples/designs/xiao-uart-cluster/design.v"
     system bin/"computwin", "build", board, "--require-checked", "-o", "board.graph"
     trace = shell_output("#{bin}/computwin trace board.graph --from carrier/host/tx1 --to 'carrier/sockets[1]/node/D7'")
