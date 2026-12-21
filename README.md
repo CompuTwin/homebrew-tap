@@ -4,14 +4,15 @@ Install the prebuilt CLI preview on Apple Silicon with macOS 14 or later.
 
 ```sh
 brew install computwin/tap/computwin
-"$(brew --prefix computwin)/bin/computwin" --version
-brew test computwin/tap/computwin
+computwin import local
 ```
 
-[Trace a signal through the included board](https://computwin.org/#get-started).
-The examples, device libraries and specifications are in
-`$(brew --prefix computwin)/share/computwin`. Use
-`"$(brew --prefix computwin)/bin/computwin" --version` if another copy comes first on your PATH.
+[Import your computer, a Kubernetes node pool or a cable sheet](https://computwin.org/computwin/learning/hardware/).
+The imports are built into the CLI as of 0.2.0-preview.3. Kubernetes uses your configured kubectl context.
+You can [supply your own provider](https://github.com/CompuTwin/computwin/tree/main/examples/import-kit) with `--plugin`.
+
+Run `brew test computwin/tap/computwin` to check the installation.
+If another executable comes first on PATH, [check your active version](https://computwin.org/computwin/learning/setup/#upgrade-the-preview).
 
 To upgrade the preview, run `brew update` followed by `brew upgrade computwin/tap/computwin`.
 
